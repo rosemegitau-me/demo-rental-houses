@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeRent - Find Your Dream Home </title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-home"></i>
+                <span>HomeRent</span>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="listings.html">Listings</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="admin/dashboard.html" class="btn-admin">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Roses Dream Homes</h1>
+            <p>Discover the perfect rental property for you and your family</p>
+            <div class="hero-search">
+                <input type="text" id="heroSearch" placeholder="Search by location or property name...">
+                <button onclick="searchFromHero()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Properties Section -->
+    <section class="featured-section">
+        <div class="container">
+            <h2 class="section-title">Featured Properties</h2>
+            <div class="house-grid" id="featuredHouses">
+                <!-- Houses will be loaded dynamically -->
+            </div>
+            <div class="text-center">
+                <a href="listings.html" class="btn-primary btn-large">View All Properties</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">Why Choose Us</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-home feature-icon"></i>
+                    <h3>Quality Properties</h3>
+                    <p>Handpicked selection of premium rental properties in prime locations</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt feature-icon"></i>
+                    <h3>Secure Process</h3>
+                    <p>Safe and transparent rental process with verified listings</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-headset feature-icon"></i>
+                    <h3>24/7 Support</h3>
+                    <p>Dedicated support team ready to assist you anytime</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-dollar-sign feature-icon"></i>
+                    <h3>Best Prices</h3>
+                    <p>Competitive pricing with no hidden fees or charges</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>HomeRent</h3>
+                    <p>Your trusted partner in finding the perfect rental home.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="listings.html">Listings</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="admin/dashboard.html">Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <p><i class="fas fa-envelope"></i> info@homerent.com</p>
+                    <p><i class="fas fa-phone"></i> +254707413041 <br> +254768312323 </p>
+                    <p><i class="fas fa-map-marker-alt"></i> Embu, Kangaru, 001456  </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 HomeRent. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Load featured houses on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeaturedHouses();
+            initMobileMenu();
+        });
+
+        // Search functionality from hero
+        function searchFromHero() {
+            const searchTerm = document.getElementById('heroSearch').value;
+            window.location.href = `listings.html?search=${encodeURIComponent(searchTerm)}`;
+        }
+
+        // Mobile menu toggle
+        function initMobileMenu() {
+            const toggle = document.getElementById('mobileMenuToggle');
+            const menu = document.getElementById('navMenu');
+            
+            toggle.addEventListener('click', function() {
+                menu.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>

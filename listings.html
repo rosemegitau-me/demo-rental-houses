@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Listings - HomeRent</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-home"></i>
+                <span>HomeRent</span>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="listings.html" class="active">Listings</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="admin/dashboard.html" class="btn-admin">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Browse Properties</h1>
+            <p>Find your perfect rental home from our extensive collection</p>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="filters-section">
+        <div class="container">
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label><i class="fas fa-search"></i> Search</label>
+                    <input type="text" id="searchInput" placeholder="Location or property name...">
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-dollar-sign"></i> Price Range</label>
+                    <select id="priceFilter">
+                        <option value="all">All Prices</option>
+                        <option value="low">Under $2,500</option>
+                        <option value="mid">$2,500 - $4,000</option>
+                        <option value="high">Over $4,000</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-bed"></i> Bedrooms</label>
+                    <select id="bedroomFilter">
+                        <option value="all">All Bedrooms</option>
+                        <option value="1">1 Bedroom</option>
+                        <option value="2">2 Bedrooms</option>
+                        <option value="3">3 Bedrooms</option>
+                        <option value="4">4+ Bedrooms</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-check-circle"></i> Status</label>
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="Available">Available Only</option>
+                        <option value="Rented">Rented Only</option>
+                    </select>
+                </div>
+                <button class="btn-filter" onclick="applyFilters()">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+                <button class="btn-reset" onclick="resetFilters()">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section">
+        <div class="container">
+            <div class="results-header">
+                <h2 id="resultsCount">Loading properties...</h2>
+                <div class="view-toggle">
+                    <button class="active" onclick="setView('grid')">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button onclick="setView('list')">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="house-grid" id="housesContainer">
+                <!-- Houses will be loaded dynamically -->
+            </div>
+            <div id="noResults" class="no-results" style="display: none;">
+                <i class="fas fa-home-heart"></i>
+                <p>No properties found matching your criteria.</p>
+                <button onclick="resetFilters()" class="btn-primary">Clear Filters</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>HomeRent</h3>
+                    <p>Your trusted partner in finding the perfect rental home.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="listings.html">Listings</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="admin/dashboard.html">Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <p><i class="fas fa-envelope"></i> info@homerent.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Main St, City, State</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 HomeRent. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        let currentView = 'grid';
+
+        // Load all houses on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initMobileMenu();
+            loadAllHouses();
+            checkURLParams();
+        });
+
+        // Check URL parameters for search term
+        function checkURLParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchTerm = urlParams.get('search');
+            if (searchTerm) {
+                document.getElementById('searchInput').value = searchTerm;
+                applyFilters();
+            }
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const priceFilter = document.getElementById('priceFilter').value;
+            const bedroomFilter = document.getElementById('bedroomFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            const houses = getHouses();
+            const filtered = houses.filter(house => {
+                // Search filter
+                const matchesSearch = house.title.toLowerCase().includes(searchTerm) ||
+                                    house.location.toLowerCase().includes(searchTerm);
+
+                // Price filter
+                let matchesPrice = true;
+                if (priceFilter === 'low') matchesPrice = house.price < 2500;
+                else if (priceFilter === 'mid') matchesPrice = house.price >= 2500 && house.price <= 4000;
+                else if (priceFilter === 'high') matchesPrice = house.price > 4000;
+
+                // Bedroom filter
+                const matchesBedroom = bedroomFilter === 'all' || 
+                                      house.bedrooms === parseInt(bedroomFilter);
+
+                // Status filter
+                const matchesStatus = statusFilter === 'all' || house.status === statusFilter;
+
+                return matchesSearch && matchesPrice && matchesBedroom && matchesStatus;
+            });
+
+            displayHouses(filtered);
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('priceFilter').value = 'all';
+            document.getElementById('bedroomFilter').value = 'all';
+            document.getElementById('statusFilter').value = 'all';
+            loadAllHouses();
+        }
+
+        // Load all houses
+        function loadAllHouses() {
+            const houses = getHouses();
+            displayHouses(houses);
+        }
+
+        // Display houses
+        function displayHouses(houses) {
+            const container = document.getElementById('housesContainer');
+            const resultsCount = document.getElementById('resultsCount');
+            const noResults = document.getElementById('noResults');
+
+            if (houses.length === 0) {
+                container.style.display = 'none';
+                noResults.style.display = 'flex';
+                resultsCount.textContent = 'No properties found';
+                return;
+            }
+
+            container.style.display = 'grid';
+            noResults.style.display = 'none';
+            resultsCount.textContent = `${houses.length} ${houses.length === 1 ? 'Property' : 'Properties'} Found`;
+
+            container.innerHTML = houses.map(house => `
+                <div class="house-card" onclick="viewDetails(${house.id})">
+                    <div class="house-image">
+                        <img src="${house.image}" alt="${house.title}">
+                        <span class="status-badge ${house.status.toLowerCase()}">${house.status}</span>
+                    </div>
+                    <div class="house-content">
+                        <h3>${house.title}</h3>
+                        <p class="location">
+                            <i class="fas fa-map-marker-alt"></i> ${house.location}
+                        </p>
+                        <div class="house-features">
+                            <span><i class="fas fa-bed"></i> ${house.bedrooms} Beds</span>
+                            <span><i class="fas fa-bath"></i> ${house.bathrooms} Baths</span>
+                        </div>
+                        <div class="house-footer">
+                            <span class="price">$${house.price.toLocaleString()}/mo</span>
+                            <button class="btn-view">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // View details
+        function viewDetails(id) {
+            window.location.href = `details.html?id=${id}`;
+        }
+
+        // Toggle view
+        function setView(view) {
+            currentView = view;
+            const container = document.getElementById('housesContainer');
+            const buttons = document.querySelectorAll('.view-toggle button');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.closest('button').classList.add('active');
+
+            if (view === 'list') {
+                container.classList.add('list-view');
+            } else {
+                container.classList.remove('list-view');
+            }
+        }
+
+        // Mobile menu
+        function initMobileMenu() {
+            const toggle = document.getElementById('mobileMenuToggle');
+            const menu = document.getElementById('navMenu');
+            
+            toggle.addEventListener('click', function() {
+                menu.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>

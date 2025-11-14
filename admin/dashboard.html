@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HomeRent</title>
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Admin Sidebar -->
+    <div class="admin-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-home"></i>
+            <span>HomeRent Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="houses.html">
+                <i class="fas fa-building"></i>
+                <span>Manage Houses</span>
+            </a>
+            <a href="add-house.html">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add House</span>
+            </a>
+            <a href="../index.html" class="public-link">
+                <i class="fas fa-globe"></i>
+                <span>View Public Site</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button onclick="exportData()" class="sidebar-btn">
+                <i class="fas fa-download"></i>
+                <span>Export Data</span>
+            </button>
+            <button onclick="document.getElementById('importFile').click()" class="sidebar-btn">
+                <i class="fas fa-upload"></i>
+                <span>Import Data</span>
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(this)">
+        </div>
+    </div>
+
+    <!-- Admin Main Content -->
+    <div class="admin-main">
+        <!-- Top Bar -->
+        <div class="admin-topbar">
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1>Dashboard</h1>
+            <div class="topbar-actions">
+                <span class="admin-user">
+                    <i class="fas fa-user-circle"></i>
+                    Admin User
+                </span>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="admin-content">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalProperties">0</h3>
+                        <p>Total Properties</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="availableProperties">0</h3>
+                        <p>Available</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="rentedProperties">0</h3>
+                        <p>Rented</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="monthlyRevenue">$0</h3>
+                        <p>Monthly Revenue</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h2><i class="fas fa-chart-pie"></i> Property Status Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h2><i class="fas fa-chart-bar"></i> Properties by Bedrooms</h2>
+                    <div class="chart-container">
+                        <canvas id="bedroomsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Properties -->
+            <div class="recent-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-clock"></i> Recent Properties</h2>
+                    <a href="houses.html" class="btn-primary">View All</a>
+                </div>
+                <div class="recent-grid" id="recentProperties">
+                    <!-- Recent properties will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="window.location.href='add-house.html'">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Property</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='houses.html'">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Properties</span>
+                    </button>
+                    <button class="action-btn" onclick="resetToDefaultData()">
+                        <i class="fas fa-redo"></i>
+                        <span>Reset Data</span>
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='../listings.html'">
+                        <i class="fas fa-eye"></i>
+                        <span>Preview Site</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="system-info">
+                <h2><i class="fas fa-info-circle"></i> System Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Last Updated:</strong>
+                        <span id="lastUpdated">N/A</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Average Price:</strong>
+                        <span id="averagePrice">$0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Storage Used:</strong>
+                        <span id="storageUsed">0 KB</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Data Source:</strong>
+                        <span>LocalStorage</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/admin.js"></script>
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initMobileSidebar();
+            loadDashboardStats();
+            loadRecentProperties();
+            loadCharts();
+            loadSystemInfo();
+        });
+
+        // Load dashboard statistics
+        function loadDashboardStats() {
+            const stats = getStatistics();
+            
+            document.getElementById('totalProperties').textContent = stats.total;
+            document.getElementById('availableProperties').textContent = stats.available;
+            document.getElementById('rentedProperties').textContent = stats.rented;
+            document.getElementById('monthlyRevenue').textContent = formatCurrency(stats.revenue);
+            document.getElementById('averagePrice').textContent = formatCurrency(stats.averagePrice);
+        }
+
+        // Load recent properties
+        function loadRecentProperties() {
+            const houses = getHouses().slice(0, 6);
+            const container = document.getElementById('recentProperties');
+            
+            if (houses.length === 0) {
+                container.innerHTML = '<p class="text-center">No properties available.</p>';
+                return;
+            }
+            
+            container.innerHTML = houses.map(house => `
+                <div class="recent-card">
+                    <img src="${house.image}" alt="${house.title}">
+                    <div class="recent-content">
+                        <h4>${house.title}</h4>
+                        <p><i class="fas fa-map-marker-alt"></i> ${house.location}</p>
+                        <div class="recent-footer">
+                            <span class="price">${formatCurrency(house.price)}/mo</span>
+                            <span class="status ${house.status.toLowerCase()}">${house.status}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load system info
+        function loadSystemInfo() {
+            const data = localStorage.getItem('houseRentalData');
+            const parsed = JSON.parse(data);
+            
+            if (parsed.lastUpdated) {
+                document.getElementById('lastUpdated').textContent = formatDate(parsed.lastUpdated);
+            }
+            ;
+            const sizeInBytes = new Blob([data]).size;
+            const sizeInKB = (sizeInBytes / 1024).toFixed(2);
+            document.getElementById('storageUsed').textContent = sizeInKB + ' KB';
+        }
+
+        // Mobile sidebar toggle
+        function initMobileSidebar() {
+            const toggle = document.getElementById('mobileToggle');
+            const sidebar = document.getElementById('sidebar');
+            
+            toggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+            
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
+                        sidebar.classList.remove('active');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

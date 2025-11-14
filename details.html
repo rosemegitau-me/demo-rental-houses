@@ -1,0 +1,334 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Details - HomeRent</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-home"></i>
+                <span>HomeRent</span>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="listings.html">Listings</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="admin/dashboard.html" class="btn-admin">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Back Button -->
+    <div class="container">
+        <button class="back-button" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i> Back to Listings
+        </button>
+    </div>
+
+    <!-- Property Details Section -->
+    <section class="property-details">
+        <div class="container">
+            <div id="propertyContent">
+                <!-- Content will be loaded dynamically -->
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading property details...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Similar Properties Section -->
+    <section class="similar-properties">
+        <div class="container">
+            <h2 class="section-title">Similar Properties</h2>
+            <div class="house-grid" id="similarProperties">
+                <!-- Similar properties will be loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>HomeRent</h3>
+                    <p>Your trusted partner in finding the perfect rental home.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="listings.html">Listings</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="admin/dashboard.html">Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <p><i class="fas fa-envelope"></i> info@homerent.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Main St, City, State</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 HomeRent. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Load property details on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initMobileMenu();
+            loadPropertyDetails();
+            loadSimilarProperties();
+        });
+
+        // Get property ID from URL
+        function getPropertyId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return parseInt(urlParams.get('id'));
+        }
+
+        // Load property details
+        function loadPropertyDetails() {
+            const id = getPropertyId();
+            const houses = getHouses();
+            const property = houses.find(h => h.id === id);
+            const container = document.getElementById('propertyContent');
+
+            if (!property) {
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h2>Property Not Found</h2>
+                        <p>The property you're looking for doesn't exist or has been removed.</p>
+                        <a href="listings.html" class="btn-primary">Browse All Properties</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Update page title
+            document.title = `${property.title} - HomeRent`;
+
+            container.innerHTML = `
+                <div class="details-grid">
+                    <div class="details-main">
+                        <div class="property-image-large">
+                            <img src="${property.image}" alt="${property.title}">
+                            <span class="status-badge ${property.status.toLowerCase()}">${property.status}</span>
+                        </div>
+                        <div class="property-info-card">
+                            <h1>${property.title}</h1>
+                            <p class="property-location">
+                                <i class="fas fa-map-marker-alt"></i> ${property.location}
+                            </p>
+                            <div class="property-price-tag">
+                                <span class="price-label">Monthly Rent</span>
+                                <span class="price-amount">$${property.price.toLocaleString()}</span>
+                            </div>
+                            <div class="property-features-grid">
+                                <div class="feature-item">
+                                    <i class="fas fa-bed"></i>
+                                    <div>
+                                        <strong>${property.bedrooms}</strong>
+                                        <span>Bedrooms</span>
+                                    </div>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-bath"></i>
+                                    <div>
+                                        <strong>${property.bathrooms}</strong>
+                                        <span>Bathrooms</span>
+                                    </div>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-home"></i>
+                                    <div>
+                                        <strong>${property.status}</strong>
+                                        <span>Status</span>
+                                    </div>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-ruler-combined"></i>
+                                    <div>
+                                        <strong>N/A</strong>
+                                        <span>Sq. Ft.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="property-description">
+                            <h2><i class="fas fa-info-circle"></i> Description</h2>
+                            <p>${property.description}</p>
+                        </div>
+                        <div class="property-amenities">
+                            <h2><i class="fas fa-check-circle"></i> Amenities</h2>
+                            <ul class="amenities-list">
+                                <li><i class="fas fa-check"></i> Hardwood Floors</li>
+                                <li><i class="fas fa-check"></i> Modern Kitchen</li>
+                                <li><i class="fas fa-check"></i> Air Conditioning</li>
+                                <li><i class="fas fa-check"></i> Heating System</li>
+                                <li><i class="fas fa-check"></i> Laundry Facilities</li>
+                                <li><i class="fas fa-check"></i> Parking Space</li>
+                                <li><i class="fas fa-check"></i> Pet Friendly</li>
+                                <li><i class="fas fa-check"></i> Security System</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="details-sidebar">
+                        <div class="contact-card">
+                            <h3><i class="fas fa-user-tie"></i> Contact Agent</h3>
+                            <div class="agent-info">
+                                <div class="agent-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div>
+                                    <strong>John Smith</strong>
+                                    <p>Licensed Agent</p>
+                                </div>
+                            </div>
+                            <a href="tel:+15551234567" class="contact-btn">
+                                <i class="fas fa-phone"></i> Call Agent
+                            </a>
+                            <a href="mailto:agent@homerent.com" class="contact-btn">
+                                <i class="fas fa-envelope"></i> Email Agent
+                            </a>
+                            <button class="contact-btn" onclick="scheduleViewing(${property.id})" ${property.status === 'Rented' ? 'disabled' : ''}>
+                                <i class="fas fa-calendar-check"></i> Schedule Viewing
+                            </button>
+                        </div>
+                        <div class="mortgage-calculator">
+                            <h3><i class="fas fa-calculator"></i> Mortgage Calculator</h3>
+                            <div class="calculator-input">
+                                <label>Property Price</label>
+                                <input type="number" value="${property.price}" readonly>
+                            </div>
+                            <div class="calculator-input">
+                                <label>Down Payment (%)</label>
+                                <input type="number" id="downPayment" value="20" min="0" max="100">
+                            </div>
+                            <div class="calculator-input">
+                                <label>Interest Rate (%)</label>
+                                <input type="number" id="interestRate" value="4.5" step="0.1">
+                            </div>
+                            <button class="btn-calculate" onclick="calculateMortgage(${property.price})">
+                                Calculate
+                            </button>
+                            <div id="mortgageResult"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load similar properties
+        function loadSimilarProperties() {
+            const id = getPropertyId();
+            const houses = getHouses();
+            const currentProperty = houses.find(h => h.id === id);
+            
+            if (!currentProperty) return;
+
+            // Find properties with similar bedrooms or price range
+            const similar = houses
+                .filter(h => h.id !== id && 
+                       (h.bedrooms === currentProperty.bedrooms || 
+                        Math.abs(h.price - currentProperty.price) < 1000))
+                .slice(0, 3);
+
+            const container = document.getElementById('similarProperties');
+            
+            if (similar.length === 0) {
+                container.innerHTML = '<p class="text-center">No similar properties found.</p>';
+                return;
+            }
+
+            container.innerHTML = similar.map(house => `
+                <div class="house-card" onclick="viewDetails(${house.id})">
+                    <div class="house-image">
+                        <img src="${house.image}" alt="${house.title}">
+                        <span class="status-badge ${house.status.toLowerCase()}">${house.status}</span>
+                    </div>
+                    <div class="house-content">
+                        <h3>${house.title}</h3>
+                        <p class="location">
+                            <i class="fas fa-map-marker-alt"></i> ${house.location}
+                        </p>
+                        <div class="house-features">
+                            <span><i class="fas fa-bed"></i> ${house.bedrooms} Beds</span>
+                            <span><i class="fas fa-bath"></i> ${house.bathrooms} Baths</span>
+                        </div>
+                        <div class="house-footer">
+                            <span class="price">$${house.price.toLocaleString()}/mo</span>
+                            <button class="btn-view">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // View details (reload page with new ID)
+        function viewDetails(id) {
+            window.location.href = `details.html?id=${id}`;
+        }
+
+        // Schedule viewing
+        function scheduleViewing(id) {
+            alert('Viewing scheduled! (Demo functionality)\n\nIn a real application, this would open a calendar booking system.');
+        }
+
+        // Calculate mortgage
+        function calculateMortgage(price) {
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            
+            const downPayment = price * (downPaymentPercent / 100);
+            const loanAmount = price - downPayment;
+            const monthlyRate = (interestRate / 100) / 12;
+            const numPayments = 30 * 12; // 30 year mortgage
+            
+            const monthlyPayment = loanAmount * 
+                (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                (Math.pow(1 + monthlyRate, numPayments) - 1);
+            
+            document.getElementById('mortgageResult').innerHTML = `
+                <div class="mortgage-result">
+                    <h4>Estimated Monthly Payment</h4>
+                    <p class="result-amount">$${monthlyPayment.toFixed(2)}</p>
+                    <p class="result-details">Based on ${downPaymentPercent}% down and ${interestRate}% interest</p>
+                </div>
+            `;
+        }
+
+        // Mobile menu
+        function initMobileMenu() {
+            const toggle = document.getElementById('mobileMenuToggle');
+            const menu = document.getElementById('navMenu');
+            
+            toggle.addEventListener('click', function() {
+                menu.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>
